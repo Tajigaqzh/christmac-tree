@@ -303,9 +303,9 @@ function WinterScene() {
     muzzle.scale.set(1.18, 0.72, 0.82)
     muzzle.position.set(0.53, 0.88, 0.045)
     reindeer.add(muzzle)
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshStandardMaterial({ color: 0xc43e43, roughness: 0.4, emissive: 0x551014, emissiveIntensity: 0.18 }))
-    nose.position.set(0.62, 0.91, 0.08)
-    reindeer.add(nose)
+    const reindeerNose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshStandardMaterial({ color: 0xc43e43, roughness: 0.4, emissive: 0x551014, emissiveIntensity: 0.18 }))
+    reindeerNose.position.set(0.62, 0.91, 0.08)
+    reindeer.add(reindeerNose)
     for (const side of [-1, 1]) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 7, 7), new THREE.MeshStandardMaterial({ color: 0x201c1a }))
       eye.position.set(0.47, 1.04, side * 0.12)
@@ -441,6 +441,12 @@ function WinterScene() {
     const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.09, 12), santaWhite)
     hatBand.position.y = 1.51
     santa.add(hatBand)
+    for (let i = 0; i < 10; i++) {
+      const angle = (i / 10) * Math.PI * 2
+      const furStitch = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), santaWhite)
+      furStitch.position.set(Math.cos(angle) * 0.19, 1.51, Math.sin(angle) * 0.19)
+      santa.add(furStitch)
+    }
     const eyesMat = new THREE.MeshStandardMaterial({ color: 0x292324 })
     for (const x of [-0.075, 0.075]) {
       const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.034, 7, 7), santaWhite)
@@ -454,6 +460,7 @@ function WinterScene() {
       const arm = makeLimb(0.1, 0.42, santaRed)
       arm.position.set(side * 0.32, 1.04, 0)
       arm.rotation.z = side * -0.55
+      arm.userData.baseRotationZ = arm.rotation.z
       santa.add(arm)
       const cuff = new THREE.Mesh(new THREE.SphereGeometry(0.095, 8, 8), santaWhite)
       cuff.position.y = -0.36
@@ -537,10 +544,11 @@ function WinterScene() {
       const walkPhase = t * 2.3
       const narrow = root.clientWidth < 560
       santa.position.x = reduceMotion ? (narrow ? -1.7 : -3.1) : Math.sin(t * 0.19) * (narrow ? 1.7 : 3.1)
-      santa.rotation.y = Math.cos(t * 0.19) < 0 ? Math.PI : 0
+      santa.rotation.y = Math.cos(t * 0.19) < 0 ? -0.72 : 0.72
       santa.position.y = -0.47 + Math.abs(Math.sin(walkPhase)) * 0.035
-      legs.forEach((leg, i) => { leg.rotation.x = Math.sin(walkPhase + i * Math.PI) * 0.42 })
-      arms.forEach((arm, i) => { arm.rotation.x = Math.sin(walkPhase + i * Math.PI + Math.PI) * 0.26 })
+      legs.forEach((leg, i) => { leg.rotation.z = Math.sin(walkPhase + i * Math.PI) * 0.42 })
+      arms.forEach((arm, i) => { arm.rotation.z = arm.userData.baseRotationZ + Math.sin(walkPhase + i * Math.PI + Math.PI) * 0.26 })
+      sleigh.rotation.z = Math.sin(t * 0.65) * 0.012
       gifts.children.forEach((gift, i) => {
         const age = t - giftTappedAt[i]
         gift.position.y = giftsBaseY[i] + (age >= 0 && age < 0.65 ? Math.abs(Math.sin(age * 11)) * 0.2 * (1 - age / 0.65) : 0)
@@ -563,10 +571,18 @@ function WinterScene() {
         camera.fov = 34
         camera.position.set(0, 3.8, 13.2)
         camera.lookAt(0, 2.35, 0)
+        sleigh.position.x = -1.7
+        sleigh.scale.setScalar(0.6)
+        reindeer.position.x = -1
+        reindeer.scale.setScalar(0.42)
       } else {
         camera.fov = 38
         camera.position.set(0, 3.8, 12.5)
         camera.lookAt(0, 2.45, 0)
+        sleigh.position.x = -2.05
+        sleigh.scale.setScalar(0.82)
+        reindeer.position.x = -0.75
+        reindeer.scale.setScalar(0.62)
       }
       camera.updateProjectionMatrix()
       renderer.setSize(root.clientWidth, root.clientHeight)
